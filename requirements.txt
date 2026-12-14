@@ -4,4 +4,3 @@ yt-dlp
 tgcrypto
 pytubefix
 speedtest-cli
-ffprobe
