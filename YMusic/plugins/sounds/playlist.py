@@ -1,14 +1,14 @@
-from YMusic import app
-from YMusic.core import userbot
-from YMusic.utils.ytDetails import searchPlaylist, extract_playlist_id
-from YMusic.utils.queue import QUEUE, add_to_queue, clear_queue
-from YMusic.plugins.sounds.play import ytdl
-
-from pyrogram import filters
-
 import time
 
+from pyrogram import filters
+from pyrogram.types import LinkPreviewOptions
+
 import config
+from YMusic import app
+from YMusic.core import userbot
+from YMusic.plugins.sounds.play import ytdl
+from YMusic.utils.queue import QUEUE, add_to_queue, clear_queue
+from YMusic.utils.ytDetails import extract_playlist_id, searchPlaylist
 
 PREFIX = config.PREFIX
 RPREFIX = config.RPREFIX
@@ -67,5 +67,5 @@ async def _aPlay(_, message):
             total_time_taken = str(int(finish_time - start_time)) + "s"
             await m.edit(
                 f"Playing all songs from\nPlaylist Name:- [{title[:19]}]({link})\nTotal Videos:- {total_videos}\nTime taken to play:- {total_time_taken}",
-                disable_web_page_preview=True,
+                link_preview_options=LinkPreviewOptions(is_disabled=True),
             )

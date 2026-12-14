@@ -1,12 +1,10 @@
-import importlib
 import asyncio
+import importlib
+
 from pytgcalls import idle
 
-from YMusic import LOGGER
+from YMusic import LOGGER, app, call
 from YMusic.plugins import ALL_MODULES
-from YMusic import app, call
-
-loop = asyncio.get_event_loop()
 
 
 async def init():
@@ -23,5 +21,5 @@ async def init():
 
 
 if __name__ == "__main__":
-    loop.run_until_complete(init())
+    asyncio.run(init())
     LOGGER("YMusic").info("Stopping YMusic Bot! GoodBye")

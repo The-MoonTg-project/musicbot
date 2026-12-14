@@ -1,11 +1,12 @@
-from pytgcalls import PyTgCalls, filters
-from pytgcalls.types import Update, MediaStream
-
-from YMusic import call, app
-from YMusic.utils.queue import QUEUE, get_queue, clear_queue, pop_an_item
-from YMusic.utils.loop import get_loop, set_loop
-
 import time
+
+from pyrogram.types import LinkPreviewOptions
+from pytgcalls import PyTgCalls, filters
+from pytgcalls.types import MediaStream, Update
+
+from YMusic import app, call
+from YMusic.utils.loop import get_loop, set_loop
+from YMusic.utils.queue import QUEUE, clear_queue, get_queue, pop_an_item
 
 
 async def _skip(chat_id):
@@ -75,7 +76,7 @@ async def handler(client: PyTgCalls, update: Update):
         await app.send_message(
             chat_id,
             f"Playing Your Song\n\nSongName:- [{resp[0]}]({resp[2]})\nDuration:- {resp[1]}\nTime taken to play:- {total_time_taken}\n\n Powered by: @moonuserbot",
-            disable_web_page_preview=True,
+            link_preview_options=LinkPreviewOptions(is_disabled=True),
         )
 
 

@@ -1,12 +1,11 @@
-from YMusic.misc import SUDOERS
-from YMusic import app
-
-from pyrogram import filters
-import speedtest
 import asyncio
 
+import speedtest
+from pyrogram import filters
 
 import config
+from YMusic import app
+from YMusic.misc import SUDOERS
 
 PREFIX = config.PREFIX
 
@@ -48,20 +47,20 @@ async def speedtest_function(client, message):
     output = f"""**Speedtest Results**
 
 __**Client:**__
-**__ISP:__** {result['client']['isp']}
-**__Country:__** {result['client']['country']}
-**__ISP Rating:__** {result['client']['isprating']}
+**__ISP:__** {result["client"]["isp"]}
+**__Country:__** {result["client"]["country"]}
+**__ISP Rating:__** {result["client"]["isprating"]}
 
 __**Server:**__
-**__Name:__** {result['server']['name']}
-**__Country:__** {result['server']['country']}, {result['server']['cc']}
-**__Sponsor:__** {result['server']['sponsor']}
-**__Latency:__** {result['server']['latency']}
-**__Ping:__** {result['ping']}
+**__Name:__** {result["server"]["name"]}
+**__Country:__** {result["server"]["country"]}, {result["server"]["cc"]}
+**__Sponsor:__** {result["server"]["sponsor"]}
+**__Latency:__** {result["server"]["latency"]}
+**__Ping:__** {result["ping"]}
 
 __**Speed:**__
-**__Download Speed:__** {result['download'] / 1024 / 1024:.2f} Mbps
-**__Upload Speed:__** {result['upload'] / 1024 / 1024:.2f} Mbps
+**__Download Speed:__** {result["download"] / 1024 / 1024:.2f} Mbps
+**__Upload Speed:__** {result["upload"] / 1024 / 1024:.2f} Mbps
 """
     msg = await app.send_photo(
         chat_id=message.chat.id, photo=result["share"], caption=output

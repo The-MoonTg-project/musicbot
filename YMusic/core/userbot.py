@@ -1,6 +1,7 @@
+from pytgcalls.types import MediaStream
+
 from YMusic import call
 from YMusic.utils.queue import clear_queue
-from pytgcalls.types import MediaStream
 
 audio_file = "http://docs.evostream.com/sample_content/assets/sintel1m720p.mp4"
 

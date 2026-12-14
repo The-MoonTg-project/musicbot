@@ -1,17 +1,17 @@
-import os
-from YMusic import app
-from YMusic.core import userbot
-from YMusic.utils.ytDetails import search_api, searchYt, extract_video_id
-from YMusic.utils.queue import QUEUE, add_to_queue
-from YMusic.misc import SUDOERS
-
-from pyrogram import filters
-
 import asyncio
+import os
 import random
 import time
 
+from pyrogram import filters
+from pyrogram.types import LinkPreviewOptions
+
 import config
+from YMusic import app
+from YMusic.core import userbot
+from YMusic.misc import SUDOERS
+from YMusic.utils.queue import QUEUE, add_to_queue
+from YMusic.utils.ytDetails import extract_video_id, search_api, searchYt
 
 PLAY_COMMAND = ["P", "PLAY"]
 
@@ -91,7 +91,7 @@ async def _aPlay(_, message):
                 total_time_taken = str(int(finish_time - start_time)) + "s"
                 await m.edit(
                     f"Playing your song\n\nSongName:- [{message.reply_to_message.audio.title[:19]}]({message.reply_to_message.link})\nDuration:- {message.reply_to_message.audio.duration}\nTime taken to play:- {total_time_taken}\n\n Powered by: @moonuserbot",
-                    disable_web_page_preview=True,
+                    link_preview_options=LinkPreviewOptions(is_disabled=True),
                 )
     elif (len(message.command)) < 2:
         await message.reply_text("PLease enter song name or yt link")
@@ -148,7 +148,7 @@ async def _aPlay(_, message):
             total_time_taken = str(int(finish_time - start_time)) + "s"
             await m.edit(
                 f"Playing your song\n\nSongName:- [{title[:19]}]({link})\nDuration:- {duration}\nTime taken to play:- {total_time_taken}",
-                disable_web_page_preview=True,
+                link_preview_options=LinkPreviewOptions(is_disabled=True),
             )
 
 
@@ -179,5 +179,5 @@ async def _raPlay(_, message):
             total_time_taken = str(int(finish_time - start_time)) + "s"
             await m.edit(
                 f"Playing your song\n\nSongName:- [{title[:19]}]({link})\nDuration:- {duration}\nTime taken to play:- {total_time_taken}\n\n Powered by: @moonuserbot",
-                disable_web_page_preview=True,
+                link_preview_options=LinkPreviewOptions(is_disabled=True),
             )

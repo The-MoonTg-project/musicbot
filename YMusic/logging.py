@@ -1,5 +1,6 @@
 import logging
 from logging.handlers import RotatingFileHandler
+
 from config import LOG_FILE_NAME
 
 logging.basicConfig(

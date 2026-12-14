@@ -1,21 +1,18 @@
-from YMusic import app, call
-from YMusic.core import userbot
-from YMusic.utils.queue import QUEUE, pop_an_item, get_queue, clear_queue
-from YMusic.utils.loop import get_loop
-from YMusic.misc import SUDOERS
-
-from pytgcalls.types import MediaStream
+import time
 
 # from pytgcalls.types.input_stream import AudioPiped
 # from pytgcalls.types.input_stream.quality import HighQualityAudio
-
-
 from pyrogram import filters
 from pyrogram.enums import ChatMembersFilter
-
-import time
+from pyrogram.types import LinkPreviewOptions
+from pytgcalls.types import MediaStream
 
 import config
+from YMusic import app, call
+from YMusic.core import userbot
+from YMusic.misc import SUDOERS
+from YMusic.utils.loop import get_loop
+from YMusic.utils.queue import QUEUE, clear_queue, get_queue, pop_an_item
 
 SKIP_COMMAND = ["SKIP"]
 
@@ -73,7 +70,7 @@ async def _aSkip(_, message):
                 await app.send_message(
                     chat_id,
                     f"Playing Your Song\n\nSongName:- [{title}]({link})\nDuration:- {duration}\nTime taken to play:- {total_time_taken}",
-                    disable_web_page_preview=True,
+                    link_preview_options=LinkPreviewOptions(is_disabled=True),
                 )
                 # return [title, duration, link, finish_time]
             except Exception as e:
@@ -88,15 +85,14 @@ async def _aSkip(_, message):
             "Sorry, because of users misuse, only admins are allowed to use this command!"
         )
 
+
 @app.on_message(filters.command("queue", [PREFIX, RPREFIX]) & filters.group)
 async def _queue(_, message):
     chat_id = message.chat.id
     if chat_id in QUEUE:
         chat_queue = get_queue(chat_id)
         if len(chat_queue) == 1:
-            await message.reply_text(
-                f"Queue is empty"
-            )
+            await message.reply_text(f"Queue is empty")
             return
         queue = chat_queue[1:]
         output = "**Queue:**\n"
@@ -105,9 +101,12 @@ async def _queue(_, message):
             duration = item[2]
             link = item[4]
             output += f"{i + 1}. [{title}]({link}) - {duration}\n"
-        await message.reply_text(output, disable_web_page_preview=True)
+        await message.reply_text(
+            output, link_preview_options=LinkPreviewOptions(is_disabled=True)
+        )
     else:
         await message.reply_text("Queue is empty")
+
 
 async def stop(chat_id):
     try:

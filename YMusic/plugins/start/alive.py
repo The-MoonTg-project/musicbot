@@ -1,9 +1,11 @@
+import time
+
 from pyrogram import filters
+
+import config
 from YMusic import app
 from YMusic.misc import _boot_
 from YMusic.utils.formaters import get_readable_time
-import config
-import time
 
 PING_COMMAND = ["alive", "ping"]
 PREFIX = config.PREFIX
