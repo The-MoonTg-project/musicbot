@@ -1,76 +1,64 @@
+import json
+import os
+import shutil
+import subprocess
+import sys
 from urllib.parse import parse_qs, urlparse
 
-import aiohttp
-from pytubefix import Playlist, Search
-from pytubefix import YouTube as pyYouTube
 
-API_URL = "https://dab.yeet.su/api"
+def _cmd():
+    exe = shutil.which("yt-dlp")
+    return [exe] if exe else [sys.executable, "-m", "yt_dlp"]
+
+
+def cookie_args():
+    for path in (
+        os.environ.get("YTDLP_COOKIES"),
+        "/app/musicbot/www.youtube.com_cookies.txt",
+        "/app/www.youtube.com_cookies.txt",
+    ):
+        if path and os.path.isfile(path):
+            return ["--cookies", path]
+    return []
+
+
+def _yt_dlp_json(target, flat=False):
+    cmd = [*_cmd(), "--dump-single-json", "--geo-bypass", *cookie_args()]
+    cmd.append("--flat-playlist" if flat else "--no-playlist")
+    cmd.append(str(target))
+    result = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
+    if result.returncode:
+        lines = [line for line in result.stderr.splitlines() if line.strip()]
+        raise RuntimeError(lines[-1] if lines else "yt-dlp failed")
+    return json.loads(result.stdout)
+
+
+def _first(data):
+    return data["entries"][0] if data.get("entries") else data
 
 
 def searchYt(query, is_videoId=False):
-    # raise Exception("This request was detected as a bot")
     query = str(query)
-    if is_videoId:
-        video = pyYouTube(f"https://www.youtube.com/watch?v={query}")
-        title = video.title
-        duration = video.length
-        link = video.watch_url
-        return title, duration, link
+    if "://" in query:
+        target = query
+    elif is_videoId:
+        target = f"https://www.youtube.com/watch?v={query}"
     else:
-        videosResult = Search(query)
-        for Result in videosResult.videos:
-            title = Result.title
-            duration = Result.length
-            link = Result.watch_url
-            return title, duration, link
-    return None, None, None
-
-
-async def search_api(query):
-    query = str(query)
-    headers = {
-        "accept": "*/*",
-        "accept-language": "en-GB,en-US;q=0.9,en;q=0.8",
-        "dnt": "1",
-        "priority": "u=1, i",
-        "referer": "https://dab.yeet.su/",
-        "sec-ch-ua": '"Not;A=Brand";v="99", "Google Chrome";v="139", "Chromium";v="139"',
-        "sec-ch-ua-mobile": "?0",
-        "sec-ch-ua-platform": '"Linux"',
-        "sec-fetch-dest": "empty",
-        "sec-fetch-mode": "cors",
-        "sec-fetch-site": "same-origin",
-        "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36",
-    }
-    async with aiohttp.ClientSession(headers=headers) as session:
-        async with session.get(
-            f"{API_URL}/search?q={query.replace(' ', '+')}&offset=0&type=track"
-        ) as response:
-            data = await response.json()
-            print(data)
-            if "tracks" in data and len(data["tracks"]) > 0:
-                first_result = data["tracks"][0]
-                track_id = first_result["id"]
-                async with session.get(
-                    f"{API_URL}/stream?trackId={track_id}"
-                ) as dl_response:
-                    dl_data = await dl_response.json()
-                    print(dl_data)
-                    if "url" in dl_data:
-                        title = first_result["title"]
-                        duration = first_result.get("duration", "N/A")
-                        link = dl_data["url"]
-                        return title, duration, link
-
-    return None, None, None
+        target = f"ytsearch1:{query}"
+    flat = "://" not in query and not is_videoId
+    try:
+        entry = _first(_yt_dlp_json(target, flat=flat))
+    except Exception:
+        entry = _first(_yt_dlp_json(target, flat=True))
+    link = entry.get("webpage_url") or entry.get("url")
+    if not link and entry.get("id"):
+        link = f"https://www.youtube.com/watch?v={entry['id']}"
+    return entry.get("title"), entry.get("duration"), link
 
 
 def searchPlaylist(query):
-    query = str(query)
-    playlistResult = Playlist(query)
-    title = playlistResult.title
-    duration = playlistResult.length
-    return title, duration
+    data = _yt_dlp_json(str(query), flat=True)
+    return data.get("title"), len(data.get("entries") or [])
 
 
 def extract_playlist_id(url):

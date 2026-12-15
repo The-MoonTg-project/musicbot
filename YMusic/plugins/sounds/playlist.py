@@ -46,7 +46,7 @@ async def _aPlay(_, message):
         format = "bestaudio/best"
         resp, songlinks = await ytdl(format, link)
         if resp == 0:
-            await m.edit(f"❌ yt-dl issues detected\n\n» `{songlink}`")
+            await m.edit(f"❌ yt-dl issues detected\n\n» `{songlinks}`")
         else:
             songlinks = songlinks.split("\n")
             # just get the first line from songlinks
