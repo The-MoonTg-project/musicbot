@@ -12,14 +12,23 @@ def _cmd():
 
 
 def cookie_args():
+    master = None
     for path in (
         os.environ.get("YTDLP_COOKIES"),
         "/app/musicbot/www.youtube.com_cookies.txt",
         "/app/www.youtube.com_cookies.txt",
     ):
         if path and os.path.isfile(path):
-            return ["--cookies", path]
-    return []
+            master = path
+            break
+    if not master:
+        return []
+    copy_path = f"/tmp/yt_cookies_{os.getpid()}.txt"
+    try:
+        shutil.copyfile(master, copy_path)
+    except OSError:
+        return ["--cookies", master]
+    return ["--cookies", copy_path]
 
 
 def _yt_dlp_json(target, flat=False):
