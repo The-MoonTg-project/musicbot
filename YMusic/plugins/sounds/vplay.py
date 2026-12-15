@@ -62,30 +62,29 @@ async def _vPlay(_, message):
                     "Kindly reply to a video file or give song name/yt link"
                 )
                 return
+            media = message.reply_to_message.video or message.reply_to_message.video_note
+            title = (getattr(media, "title", None) or "Local Video")[:19]
+            duration = getattr(media, "duration", None)
+            link = message.reply_to_message.link
+            if chat_id in QUEUE:
+                queue_num = add_to_queue(
+                    chat_id, title, duration, input_filename, link
+                )
+                return await m.edit(
+                    f"# {queue_num}\n{title}\nYour song has been added to the queue"
+                )
             await m.edit("Please wait.. Playing your video in a while")
             Status, Text = await userbot.playVideo(chat_id, input_filename)
             if Status == False:
-                await m.edit(Text)
-            else:
-                await message.delete()
-                if chat_id in QUEUE:
-                    queue_num = add_to_queue(
-                        chat_id,
-                        message.reply_to_message.video.title[:19],
-                        message.reply_to_message.video.duration,
-                        message.reply_to_message.video.file_id,
-                        message.reply_to_message.link,
-                    )
-                    await m.edit(
-                        f"# {queue_num}\n{message.reply_to_message.video.title[:19]}\nYour song has been added to the queue"
-                    )
-                    return
-                finish_time = time.time()
-                total_time_taken = str(int(finish_time - start_time)) + "s"
-                await m.edit(
-                    f"Playing your video\n\nVideoName:- [{message.reply_to_message.video.title[:19]}]({message.reply_to_message.link})\nDuration:- {message.reply_to_message.video.duration}\nTime taken to play:- {total_time_taken}\n\n Powered by: @moonuserbot",
-                    link_preview_options=LinkPreviewOptions(is_disabled=True),
-                )
+                return await m.edit(Text)
+            await message.delete()
+            add_to_queue(chat_id, title, duration, input_filename, link)
+            finish_time = time.time()
+            total_time_taken = str(int(finish_time - start_time)) + "s"
+            await m.edit(
+                f"Playing your video\n\nVideoName:- [{title}]({link})\nDuration:- {duration}\nTime taken to play:- {total_time_taken}\n\n Powered by: @moonuserbot",
+                link_preview_options=LinkPreviewOptions(is_disabled=True),
+            )
 
     elif (len(message.command)) < 2:
         await message.reply_text("Kindly provide song name or link")

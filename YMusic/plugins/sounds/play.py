@@ -73,29 +73,28 @@ async def _aPlay(_, message):
                     "Please reply to an audio file or provide song name/yt link"
                 )
                 return
+            media = message.reply_to_message.audio or message.reply_to_message.voice
+            title = (getattr(media, "title", None) or "Local Audio")[:19]
+            duration = media.duration
+            link = message.reply_to_message.link
+            if chat_id in QUEUE:
+                queue_num = add_to_queue(
+                    chat_id, title, duration, input_filename, link
+                )
+                return await m.edit(
+                    f"# {queue_num}\n{title}\nYour song has been added to the queue!"
+                )
             await m.edit("Please wait... Playing your song in a while...")
             Status, Text = await userbot.playAudio(chat_id, input_filename)
             if Status == False:
-                await m.edit(Text)
-            else:
-                if chat_id in QUEUE:
-                    queue_num = add_to_queue(
-                        chat_id,
-                        message.reply_to_message.audio.title[:19],
-                        message.reply_to_message.audio.duration,
-                        message.reply_to_message.audio.file_id,
-                        message.reply_to_message.link,
-                    )
-                    await m.edit(
-                        f"# {queue_num}\n{message.reply_to_message.audio.title[:19]}\nYour song has been added to the queue!"
-                    )
-                    return
-                finish_time = time.time()
-                total_time_taken = str(int(finish_time - start_time)) + "s"
-                await m.edit(
-                    f"Playing your song\n\nSongName:- [{message.reply_to_message.audio.title[:19]}]({message.reply_to_message.link})\nDuration:- {message.reply_to_message.audio.duration}\nTime taken to play:- {total_time_taken}\n\n Powered by: @moonuserbot",
-                    link_preview_options=LinkPreviewOptions(is_disabled=True),
-                )
+                return await m.edit(Text)
+            add_to_queue(chat_id, title, duration, input_filename, link)
+            finish_time = time.time()
+            total_time_taken = str(int(finish_time - start_time)) + "s"
+            await m.edit(
+                f"Playing your song\n\nSongName:- [{title}]({link})\nDuration:- {duration}\nTime taken to play:- {total_time_taken}\n\n Powered by: @moonuserbot",
+                link_preview_options=LinkPreviewOptions(is_disabled=True),
+            )
     elif (len(message.command)) < 2:
         await message.reply_text("PLease enter song name or yt link")
     else:
