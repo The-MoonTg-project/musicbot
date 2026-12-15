@@ -10,7 +10,7 @@ from YMusic import app
 from YMusic.core import userbot
 from YMusic.plugins.sounds.play import ytdl
 from YMusic.utils.queue import QUEUE, add_to_queue
-from YMusic.utils.ytDetails import extract_video_id, search_api, searchYt
+from YMusic.utils.ytDetails import extract_video_id, searchYt
 
 VIDEO_PLAY = ["VP", "VPLAY"]
 
@@ -95,33 +95,15 @@ async def _vPlay(_, message):
         video_id = extract_video_id(query)
         is_videoId = True if video_id is not None else False
         video_id = query if video_id is None else video_id
-        is_alt_method = False
         try:
             title, duration, link = searchYt(video_id, is_videoId)
-            if (title, duration, link) == (None, None, None):
-                return await m.edit("No results found")
         except Exception as e:
-            if "This request was detected as a bot" in str(e):
-                await m.edit(
-                    "This request was detected as a bot... Switching to alternate method"
-                )
-                title, duration, ytlink = await search_api(video_id)
-                is_alt_method = True
-                link = None
-                if (title, duration, ytlink) == (None, None, None):
-                    return await m.edit("No results found")
-                if ytlink is None:
-                    return await m.edit("No results found")
-            else:
-                await message.reply_text(f"Error:- <code>{e}</code>")
-                await m.delete()
-                return
-
+            return await m.edit(f"Error:- <code>{e}</code>")
+        if not title or not link:
+            return await m.edit("No results found")
         await m.edit("Please wait downloading video of requested song")
-        resp = 1
-        if not is_alt_method:
-            format = "best[height<=?720][width<=?1280]"
-            resp, ytlink = await ytdl(format, link)
+        format = "best[height<=?720][width<=?1280]"
+        resp, ytlink = await ytdl(format, link)
         if resp == 0:
             await m.edit(f"❌ yt-dl issues detected\n\n» `{ytlink}`")
         else:

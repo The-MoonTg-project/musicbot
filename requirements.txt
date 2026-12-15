@@ -2,7 +2,6 @@ kurigram
 git+https://github.com/pytgcalls/pytgcalls
 yt-dlp[default]
 tgcrypto
-pytubefix
 speedtest-cli
 # yt-dlp PO token plugin; needs the bgutil provider service reachable at
 # 127.0.0.1:4416 (docker: brainicism/bgutil-ytdlp-pot-provider)

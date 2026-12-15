@@ -1,6 +1,8 @@
 import asyncio
 import os
 import random
+import shutil
+import sys
 import time
 
 from pyrogram import filters
@@ -11,7 +13,7 @@ from YMusic import app
 from YMusic.core import userbot
 from YMusic.misc import SUDOERS
 from YMusic.utils.queue import QUEUE, add_to_queue
-from YMusic.utils.ytDetails import extract_video_id, search_api, searchYt
+from YMusic.utils.ytDetails import cookie_args, extract_video_id, searchYt
 
 PLAY_COMMAND = ["P", "PLAY"]
 
@@ -21,22 +23,23 @@ RPREFIX = config.RPREFIX
 
 
 async def ytdl(format: str, link: str):
-    stdout, stderr = await bash(f'yt-dlp --geo-bypass -g -f "{format}" {link}')
-    if stdout:
-        return 1, stdout
-    return 0, stderr
-
-
-async def bash(cmd):
-    process = await asyncio.create_subprocess_shell(
-        cmd,
-        stdout=asyncio.subprocess.PIPE,
-        stderr=asyncio.subprocess.PIPE,
-    )
-    stdout, stderr = await process.communicate()
-    err = stderr.decode().strip()
+    exe = shutil.which("yt-dlp")
+    cmd = [exe] if exe else [sys.executable, "-m", "yt_dlp"]
+    cmd += [*cookie_args(), "--geo-bypass", "-g", "-f", format, str(link)]
+    try:
+        process = await asyncio.create_subprocess_exec(
+            *cmd,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+        )
+        stdout, stderr = await process.communicate()
+    except Exception as e:
+        return 0, str(e)
     out = stdout.decode().strip()
-    return out, err
+    if out:
+        return 1, out
+    err = stderr.decode().strip()
+    return 0, "\n".join(err.splitlines()[-3:]) if err else "yt-dlp returned no URL"
 
 
 async def processReplyToMessage(message):
@@ -101,33 +104,15 @@ async def _aPlay(_, message):
         video_id = extract_video_id(query)
         is_videoId = True if video_id is not None else False
         video_id = query if video_id is None else video_id
-        is_alt_method = False
         try:
             title, duration, link = searchYt(video_id, is_videoId)
-            if (title, duration, link) == (None, None, None):
-                return await m.edit("No results found")
         except Exception as e:
-            if "This request was detected as a bot" in str(e):
-                await m.edit(
-                    "This request was detected as a bot... Switching to alternate method"
-                )
-                await m.edit("Searching for your song...")
-                title, duration, songlink = await search_api(video_id)
-                is_alt_method = True
-                link = None
-                if (title, duration, songlink) == (None, None, None):
-                    return await m.edit("No results found")
-                if songlink is None:
-                    return await m.edit("No results found")
-            else:
-                await message.reply_text(f"Error:- <code>{e}</code>")
-                await m.delete()
-                return
+            return await m.edit(f"Error:- <code>{e}</code>")
+        if not title or not link:
+            return await m.edit("No results found")
         await m.edit("Found the match... Downloading your song...")
-        resp = 1
-        if not is_alt_method:
-            format = "bestaudio/best"
-            resp, songlink = await ytdl(format, link)
+        format = "bestaudio/best"
+        resp, songlink = await ytdl(format, link)
         if resp == 0:
             await m.edit(f"❌ yt-dl issues detected\n\n» `{songlink}`")
         else:
@@ -163,7 +148,12 @@ async def _raPlay(_, message):
         m = await message.reply_text("Searching Your Query...")
         query = message.text.split(" ", 2)[2]
         msg_id = message.text.split(" ", 2)[1]
-        title, duration, link = searchYt(query)
+        try:
+            title, duration, link = searchYt(query)
+        except Exception as e:
+            return await m.edit(f"Error:- <code>{e}</code>")
+        if not title or not link:
+            return await m.edit("No results found")
         await m.edit("Downloading...")
         format = "bestaudio/best"
         resp, songlink = await ytdl(format, link)
