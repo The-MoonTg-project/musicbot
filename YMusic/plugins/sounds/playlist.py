@@ -43,7 +43,7 @@ async def _aPlay(_, message):
             return
 
         await m.edit("Found the match... Downloading your song...")
-        format = "bestaudio"
+        format = "bestaudio/best"
         resp, songlinks = await ytdl(format, link)
         if resp == 0:
             await m.edit(f"❌ yt-dl issues detected\n\n» `{songlink}`")

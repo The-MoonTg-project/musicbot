@@ -126,7 +126,7 @@ async def _aPlay(_, message):
         await m.edit("Found the match... Downloading your song...")
         resp = 1
         if not is_alt_method:
-            format = "bestaudio"
+            format = "bestaudio/best"
             resp, songlink = await ytdl(format, link)
         if resp == 0:
             await m.edit(f"❌ yt-dl issues detected\n\n» `{songlink}`")
@@ -165,7 +165,7 @@ async def _raPlay(_, message):
         msg_id = message.text.split(" ", 2)[1]
         title, duration, link = searchYt(query)
         await m.edit("Downloading...")
-        format = "bestaudio"
+        format = "bestaudio/best"
         resp, songlink = await ytdl(format, link)
         if resp == 0:
             await m.edit(f"❌ yt-dl issues detected\n\n» `{songlink}`")
