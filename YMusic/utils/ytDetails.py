@@ -3,6 +3,7 @@ import os
 import shutil
 import subprocess
 import sys
+from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 
@@ -11,15 +12,51 @@ def _cmd():
     return [exe] if exe else [sys.executable, "-m", "yt_dlp"]
 
 
+_COOKIE_COPIES = {}
+
+
 def cookie_args():
+    master = None
     for path in (
         os.environ.get("YTDLP_COOKIES"),
         "/app/musicbot/www.youtube.com_cookies.txt",
         "/app/www.youtube.com_cookies.txt",
     ):
         if path and os.path.isfile(path):
-            return ["--cookies", path]
-    return []
+            master = path
+            break
+    if not master:
+        return []
+    copy_path = f"/tmp/yt_cookies_{os.getpid()}.txt"
+    try:
+        shutil.copyfile(master, copy_path)
+    except OSError:
+        return ["--cookies", master]
+    _COOKIE_COPIES[copy_path] = master
+    return ["--cookies", copy_path]
+
+
+def refresh_cookie_master(args):
+    if "--cookies" not in args:
+        return
+    copy_path = args[args.index("--cookies") + 1]
+    master = _COOKIE_COPIES.get(copy_path)
+    if not master:
+        return
+    try:
+        content = Path(copy_path).read_text(encoding="utf-8", errors="ignore")
+    except OSError:
+        return
+    names = []
+    for line in content.splitlines():
+        parts = line.split("\t")
+        if len(parts) >= 7:
+            names.append(parts[5])
+    if "SAPISID" in names:
+        try:
+            shutil.copyfile(copy_path, master)
+        except OSError:
+            pass
 
 
 def _yt_dlp_json(target, flat=False):
@@ -27,6 +64,7 @@ def _yt_dlp_json(target, flat=False):
     cmd.append("--flat-playlist" if flat else "--no-playlist")
     cmd.append(str(target))
     result = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
+    refresh_cookie_master(cmd)
     if result.returncode:
         lines = [line for line in result.stderr.splitlines() if line.strip()]
         raise RuntimeError(lines[-1] if lines else "yt-dlp failed")

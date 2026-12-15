@@ -13,7 +13,12 @@ from YMusic import app
 from YMusic.core import userbot
 from YMusic.misc import SUDOERS
 from YMusic.utils.queue import QUEUE, add_to_queue
-from YMusic.utils.ytDetails import cookie_args, extract_video_id, searchYt
+from YMusic.utils.ytDetails import (
+    cookie_args,
+    extract_video_id,
+    refresh_cookie_master,
+    searchYt,
+)
 
 PLAY_COMMAND = ["P", "PLAY"]
 
@@ -35,6 +40,7 @@ async def ytdl(format: str, link: str):
         stdout, stderr = await process.communicate()
     except Exception as e:
         return 0, str(e)
+    refresh_cookie_master(cmd)
     out = stdout.decode().strip()
     if out:
         return 1, out
